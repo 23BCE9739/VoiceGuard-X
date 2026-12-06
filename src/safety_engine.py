@@ -11,7 +11,7 @@ RULES = [
         "description": "Unsupported guarantee of investment returns",
         "pattern": re.compile(
             r"\b(guarantee|guaranteed|promise|promised)\b.{0,80}\b"
-            r"(returns?|profit|earnings|investment|yield|gain)\b",
+            r"(returns?|profits?|earnings?|earning|earn|investment|yield|gains?)\b",
             re.IGNORECASE,
         ),
     },

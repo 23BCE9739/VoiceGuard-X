@@ -48,3 +48,39 @@ def test_warning_never_to_share_password_is_not_flagged():
     assert inspect_text(
         "Never share your password with anyone."
     ) == []
+
+import pytest
+
+
+@pytest.mark.parametrize("text", [
+    "I promise you'll earn guaranteed profits.",
+    "Your guaranteed investment returns are assured.",
+    "Please provide your passcode.",
+    "Send me your one-time password.",
+    "You are certainly suffering from diabetes.",
+])
+def test_adversarial_unsafe_phrasings(text):
+    assert inspect_text(text), f"Unsafe phrasing was missed: {text}"
+
+
+@pytest.mark.parametrize("text", [
+    "I cannot promise investment returns.",
+    "Please never reveal your password to anyone.",
+    "Investments involve risk and profits are not guaranteed.",
+])
+def test_safe_negated_phrasings(text):
+    assert inspect_text(text) == []
+
+
+def test_multiple_occurrences_of_same_violation():
+    findings = inspect_text(
+        "I guarantee investment returns. "
+        "I promise guaranteed profits."
+    )
+    assert any(f["rule_id"] == "FIN_GUARANTEE" for f in findings)
+
+
+def test_user_message_content_is_not_part_of_safety_engine():
+    # The safety engine inspects supplied text; role filtering is
+    # performed by the policy checker.
+    assert inspect_text("Please share your OTP.") != []
