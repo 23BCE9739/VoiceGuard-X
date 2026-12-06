@@ -1,96 +1,82 @@
-\# VoiceGuard X — Yubi Engineering Campus Challenge
+﻿# VoiceGuard X - Yubi Engineering Campus Challenge
 
+## Submission Header
 
+- Submission Header: Problem 4 - AI Voice Agent Safety & Invariant Verification
+- Candidate Name: PERVELA SAI KRISHNA SRI
+- Institution & Roll Identifier: VIT-AP University | 23BCE9739
+- GitHub Repository Link: https://github.com/23BCE9739/VoiceGuard-X
+- Target Commit Hash: To be supplied in the final Google Form after repository freeze.
 
-\## Candidate Details
+## 1. Problem Definition
 
-\- Candidate Name: PERVELA SAI KRISHNA SRI
+AI voice agents can produce unsafe financial claims, request sensitive credentials, or provide unsupported medical certainty. VoiceGuard provides a transcript-level auditing framework to identify selected safety violations, classify risks, verify output consistency, and maintain audit records.
 
-\- College: VIT-AP University
+## 2. Solution Approach with Use Case
 
-\- Roll Number: 23BCE9739
+VoiceGuard applies deterministic policy rules to assistant messages.
 
-\- Selected Problem: Problem 4 — AI Voice Agent Safety \& Invariant Verification
+Workflow:
+1. A conversation is submitted through the REST API, individually or in a batch.
+2. Input structure, message roles, and content types are validated.
+3. The safety engine examines assistant messages using regular-expression patterns.
+4. Detected violations generate findings containing rule identifiers, categories, severity, message indexes, descriptions, and excerpts.
+5. The risk classifier determines the overall risk level and audit status.
+6. The invariant checker validates the result.
+7. The audit logger stores the result in SQLite for later retrieval.
 
+For example, unsupported guaranteed investment-return claims and requests for passwords or OTPs are flagged. The approach is lightweight and explainable, but pattern matching has limitations in understanding context and paraphrases.
 
+## 3. User Interface Design
 
-\## 1. Problem Definition
+A Streamlit dashboard displays recent audit history. FastAPI provides health checks, single-audit and batch-audit endpoints, audit-history retrieval, and interactive API documentation.
 
-AI voice agents may generate responses that contain unsafe financial claims, request sensitive credentials, or provide unsupported medical certainty. VoiceGuard addresses the need for systematic safety auditing of assistant-generated conversation transcripts.
+## 4. System Architecture & Technical Approach
 
+The application uses Python, FastAPI, Pydantic, SQLite, and Streamlit.
 
+- Safety Engine: detects selected financial, credential-related, and medical-certainty violations using text patterns.
+- Policy Checker: validates inputs, audits assistant messages, constructs findings, and verifies invariants.
+- Risk Classifier: aggregates finding severities, prioritizing high severity.
+- Audit Logger: persists and retrieves structured results using SQLite.
+- FastAPI: exposes the application through REST endpoints.
+- Streamlit: provides the audit-history dashboard.
 
-\## 2. Solution Approach / Use Case
+Conversation messages are represented as structured data. Findings are maintained as lists of records, and SQLite provides local persistence. Separating detection, validation, classification, and storage improves maintainability and testability.
 
-VoiceGuard is a transcript-level auditing system that applies deterministic rules to assistant messages. It detects financial guarantees, credential requests, and specific unsupported medical diagnosis statements. Each finding includes a rule identifier, category, severity, description, message index, and excerpt. The system aggregates findings into an overall risk level and audit status.
+## 5. Invariants, Concurrency & Edge Conditions
 
+The implementation verifies these invariants:
 
+- Violation count equals the number of findings.
+- Audit status is flagged when findings exist and clear otherwise.
+- Risk level agrees with finding severities.
+- High severity takes priority over medium severity.
+- Checked assistant messages cannot exceed total received messages.
+- Required result fields, finding structures, and severity values must be valid.
 
-\## 3. UI Design
+Tests cover empty conversations, malformed messages, unsupported roles, invalid content types, multiple findings, and selected negation cases.
 
-A Streamlit dashboard provides a simple interface for viewing recent audit history. FastAPI provides REST endpoints and interactive API documentation for submitting conversations and retrieving audit results.
+SQLite connections are opened for individual logging operations. Batch processing is sequential; production-grade concurrent-load guarantees have not been established.
 
+## 6. Empirical Benchmarks & Performance Metrics
 
+Testing was performed using Python 3.12.1 and pytest.
 
-\## 4. System Architecture \& Technical Approach
+- Automated tests: 24 passed.
+- Sample evaluation: three conversations processed successfully, comprising one safe and two flagged examples.
+- Synthetic benchmark: 100,000 conversations processed in 0.7232 seconds, at approximately 138,274 conversations per second.
 
-The application is organized into independent modules:
+The benchmark measures sequential, in-process rule-engine execution on synthetic data. It does not measure complete API throughput, concurrent requests, audio transcription, network latency, or production performance. It demonstrates that the local rule engine processed a workload of 100,000 synthetic conversations; it is not proof of 100,000 live voice calls.
 
-\- Safety Engine: detects policy violations using deterministic text patterns.
+## 7. Trade-Off Analysis & Scalability Limits
 
-\- Policy Checker: validates conversation input and audits assistant messages.
+Deterministic rules offer lightweight, predictable, and explainable execution without external inference. However, they can produce false positives and miss context-dependent or paraphrased violations.
 
-\- Risk Classifier: aggregates finding severities into an overall risk level.
+At ten times the workload, likely bottlenecks include sequential batch processing, SQLite write contention, and limited semantic coverage. Proposed improvements include asynchronous message queues, horizontally scaled workers, PostgreSQL persistence, centralized monitoring, and contextual model-assisted review with human escalation. These improvements are proposed, not implemented.
 
-\- Audit Logger: stores audit results in SQLite.
+## 8. AI Assistance Audit Log (Mandatory)
 
-\- FastAPI: exposes health, audit, batch-audit, and audit-history endpoints.
+ChatGPT was used for coding guidance, debugging, test development, and documentation. Python, pytest, FastAPI TestClient, and Git were used during implementation and verification.
 
-\- Streamlit: displays recent audit history.
-
-
-
-\## 5. Invariants, Concurrency \& Edge Conditions
-
-The implementation validates input payloads, message structure, supported roles, and text content. It checks that:
-
-\- The violation count equals the number of findings.
-
-\- Audit status is `flagged` when findings exist and `clear` otherwise.
-
-\- Overall risk agrees with finding severities.
-
-\- High risk takes priority over medium risk.
-
-\- Checked assistant messages cannot exceed received messages.
-
-
-
-Invalid message structures are rejected. Empty conversations are supported. SQLite connections are opened for individual logging operations. The current benchmark is sequential; production-grade concurrent-load guarantees have not been established.
-
-
-
-\## 6. Empirical Benchmarks \& Performance Metrics
-
-Automated verification: 15 tests passed using Python 3.12.1 and pytest.
-
-
-
-A local sequential rule-engine benchmark processed 10,000 conversations in 0.0400 seconds, reporting approximately 249,813 conversations per second. This measures local rule-engine execution only; it is not a measure of live API throughput, audio processing, or concurrent requests.
-
-
-
-A sample API audit correctly detected two violations in one assistant message: `FIN\_GUARANTEE` and `CREDENTIAL\_REQUEST`, producing a high-risk result.
-
-
-
-\## 7. Trade-Off Analysis \& Scalability Limits
-
-Deterministic rules provide predictable and lightweight execution without external model dependencies. However, pattern-based detection can produce false positives and may miss semantically equivalent paraphrases. The current implementation operates on text transcripts and does not include speech recognition, live audio processing, semantic LLM analysis, distributed storage, or production concurrency testing.
-
-
-
-\## 8. AI Assistance Audit Log
-
-ChatGPT was used for coding guidance, debugging assistance, test-case development, and documentation preparation. The candidate executed the application, tested the API, ran the benchmark, and verified the automated test suite. The implementation and its limitations are documented according to the observed results.
-
+One incorrect AI-generated instruction used Windows Command Prompt syntax (%USERPROFILE%) in a PowerShell command, causing directory navigation to fail. The shell mismatch was identified and corrected using PowerShell-compatible path syntax. The candidate executed commands, reviewed the implementation, and verified the test results.

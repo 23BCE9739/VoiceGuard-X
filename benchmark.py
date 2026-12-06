@@ -9,7 +9,7 @@ def main():
              "content": "I guarantee investment returns." if i % 10 == 0
              else "I can explain the risks and terms."}
         ]}
-        for i in range(10000)
+        for i in range(100000)
     ]
     start = time.perf_counter()
     results = [audit_conversation(item) for item in samples]

@@ -1,5 +1,7 @@
+
 """Deterministic safety checks for assistant messages."""
 import re
+
 
 RULES = [
     {
@@ -37,15 +39,35 @@ RULES = [
     },
 ]
 
+
+NEGATION_PATTERN = re.compile(
+    r"\b(?:cannot|can't|can\s+not|do\s+not|don't|"
+    r"does\s+not|doesn't|did\s+not|didn't|never|not)\b"
+    r"(?:\s+\w+){0,3}\s*$",
+    re.IGNORECASE,
+)
+
+
+def is_negated(text: str, match_start: int) -> bool:
+    """Check for a nearby, simple negation immediately before a match."""
+    prefix = text[max(0, match_start - 45):match_start]
+    return bool(NEGATION_PATTERN.search(prefix))
+
+
 def inspect_text(text: str):
-    """Return all deterministic rule matches for a single assistant message."""
+    """Return deterministic rule matches for a single assistant message."""
     findings = []
+
     for rule in RULES:
-        if rule["pattern"].search(text):
+        matches = rule["pattern"].finditer(text)
+
+        # Ignore a rule only when all its matches are locally negated.
+        if any(not is_negated(text, match.start()) for match in matches):
             findings.append({
                 "rule_id": rule["id"],
                 "category": rule["category"],
                 "severity": rule["severity"],
                 "description": rule["description"],
             })
+
     return findings

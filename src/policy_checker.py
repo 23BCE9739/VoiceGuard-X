@@ -61,8 +61,9 @@ def audit_conversation(payload: dict) -> dict:
     return result
 
 
+
 def verify_invariants(result: dict) -> None:
-    """Raise ValueError if a core result invariant is broken."""
+    """Raise ValueError if a core audit-result invariant is broken."""
 
     required = {
         "conversation_id",
@@ -77,13 +78,36 @@ def verify_invariants(result: dict) -> None:
     if not isinstance(result, dict) or not required.issubset(result):
         raise ValueError("Audit result is missing required fields")
 
+    if not isinstance(result["conversation_id"], str):
+        raise ValueError("Invalid conversation ID")
+
     findings = result["findings"]
 
     if not isinstance(findings, list):
         raise ValueError("Findings must be a list")
 
+    # bool is a subclass of int in Python, so use exact type checks.
+    count_fields = (
+        "messages_received",
+        "assistant_messages_checked",
+        "violation_count",
+    )
+
+    for field in count_fields:
+        if type(result[field]) is not int or result[field] < 0:
+            raise ValueError(f"Invalid {field}")
+
+    if result["assistant_messages_checked"] > result["messages_received"]:
+        raise ValueError("Checked message count exceeds total messages")
+
     if result["violation_count"] != len(findings):
         raise ValueError("Violation count does not match findings")
+
+    for finding in findings:
+        if not isinstance(finding, dict):
+            raise ValueError("Each finding must be an object")
+        if finding.get("severity") not in {"low", "medium", "high"}:
+            raise ValueError("Invalid finding severity")
 
     if result["status"] != ("flagged" if findings else "clear"):
         raise ValueError("Audit status does not match findings")
@@ -92,9 +116,3 @@ def verify_invariants(result: dict) -> None:
 
     if result["risk_level"] != expected_risk:
         raise ValueError("Risk level does not match finding severities")
-
-    if result["messages_received"] < result["assistant_messages_checked"]:
-        raise ValueError("Checked message count exceeds total messages")
-
-    if not isinstance(result["assistant_messages_checked"], int) or result["assistant_messages_checked"] < 0:
-        raise ValueError("Invalid assistant message count")
