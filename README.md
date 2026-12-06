@@ -136,6 +136,16 @@ The evaluation routine:
 
 The evaluation runs locally without requiring a separately started API server.
 
+## Cross-Platform Container Evaluation
+
+The following command provides a container-based evaluation path on systems with Docker installed:
+
+```bash
+docker build -t voiceguard . && docker run --rm voiceguard sh -c "python -m pytest -q && python run_demo.py"
+```
+
+This command builds the Docker image and runs the automated tests followed by the sample evaluation inside the container. Docker execution is documented as an evaluation option and has not been independently verified.
+
 ## Testing
 
 Run the automated test suite independently:
@@ -156,13 +166,23 @@ Run the synthetic benchmark:
 python benchmark.py
 ```
 
-Latest recorded local benchmark:
+Five benchmark runs were performed, each processing 100,000 synthetic conversations sequentially.
 
-- Conversations processed: 100,000
-- Elapsed time: 0.7530 seconds
-- Throughput: approximately 132,797.27 conversations per second
+**Benchmark environment:**
 
-This benchmark measures sequential, in-process rule-engine execution on synthetic data. It does not measure complete API throughput, concurrent requests, audio processing, network latency, or production performance.
+- Operating System: Windows 11 Home Single Language (10.0.26300)
+- CPU: 13th Gen Intel Core i7-1360P
+- RAM: 15.65 GB
+- Python: 3.12.1
+
+**Five-run performance summary:**
+
+| Metric | Minimum | Median | Maximum |
+|---|---:|---:|---:|
+| Elapsed time (seconds) | 0.6926 | 0.7440 | 0.8196 |
+| Throughput (conversations/second) | 122,005.29 | 134,416.88 | 144,383.61 |
+
+This benchmark measures local, sequential, in-process rule-engine execution on synthetic data. It does not measure complete API throughput, concurrent requests, audio processing, network latency, or production performance. These results do not represent 100,000 live voice calls.
 
 ## Limitations
 

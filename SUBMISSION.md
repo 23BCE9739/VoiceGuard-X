@@ -1,4 +1,4 @@
-﻿# VoiceGuard X — Yubi Engineering Campus Challenge
+# VoiceGuard X — Yubi Engineering Campus Challenge
 
 ## Submission Header
 
@@ -10,14 +10,13 @@
 
 ## 1. Problem Definition
 
-AI voice agents can produce unsafe financial claims, request sensitive credentials, or provide unsupported medical certainty. VoiceGuard is a transcript-level auditing framework designed to detect selected safety violations, classify risks, verify output consistency, and maintain structured audit records. It demonstrates an explainable approach to continuously checking conversational outputs.
+AI voice agents can produce unsafe financial claims, request sensitive credentials, or provide unsupported medical certainty. VoiceGuard is a transcript-level auditing framework designed to detect selected safety violations, classify risks, verify output consistency, and maintain structured audit records. It demonstrates an explainable approach to checking conversational outputs.
 
 ## 2. Solution Approach with Use Case
 
 VoiceGuard applies deterministic policy rules to submitted conversation transcripts.
 
 **Execution workflow:**
-
 1. A conversation is submitted through the REST API, individually or in a batch.
 2. Input structure, message roles, and content types are validated.
 3. The safety engine examines assistant messages using regular-expression patterns.
@@ -62,13 +61,17 @@ SQLite connections are opened for individual logging operations. Batch processin
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
-Testing was performed using Python 3.12.1 and pytest.
+Testing was performed on Windows 11 Home Single Language (version 10.0.26300), with a 13th Gen Intel Core i7-1360P processor, 15.65 GB RAM, and Python 3.12.1.
 
 - **Automated tests:** 34 passed.
 - **Sample evaluation:** Three conversations processed successfully: one safe example and two flagged examples.
-- **Synthetic benchmark:** 100,000 conversations processed in 0.8668 seconds, achieving approximately 115,373 conversations per second.
+Five benchmark runs were performed, each processing 100,000 synthetic conversations sequentially.
+| Metric | Minimum | Median | Maximum |
+|---|---:|---:|---:|
+| Elapsed time (seconds) | 0.6926 | 0.7440 | 0.8196 |
+| Throughput (conversations/second) | 122,005.29 | 134,416.88 | 144,383.61 |
 
-The benchmark measures sequential, in-process rule-engine execution on synthetic data. It does not measure complete API throughput, concurrent requests, audio transcription, network latency, or production performance. It demonstrates local rule-engine processing capacity and is not evidence of handling 100,000 live voice calls.
+This is a local, sequential, in-process rule-engine benchmark using synthetic data. It does not measure complete API throughput, concurrent requests, audio transcription, network latency, or production performance, and does not represent 100,000 live voice calls.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
@@ -78,8 +81,4 @@ Potential bottlenecks at larger workloads include sequential batch processing, S
 
 ## 8. AI Assistance Audit Log
 
-AI assistance was used selectively for coding guidance, debugging suggestions, and clarification of technical concepts. Suggestions were reviewed, tested, and adapted during implementation.
-
-One issue involved using Windows Command Prompt environment-variable syntax in PowerShell, causing a directory navigation error. The shell syntax mismatch was identified and corrected using PowerShell-compatible commands.
-
-Python, pytest, FastAPI TestClient, and Git were used for implementation, testing, and version control.
+ChatGPT (GPT-6 in this session) was used for coding guidance, debugging, and technical explanations. One incorrect suggestion used Windows Command Prompt syntax (`%USERPROFILE%`) in PowerShell. The resulting directory navigation error exposed the mismatch; it was corrected using PowerShell syntax (`$env:USERPROFILE`). Suggestions were reviewed and tested during implementation. Python, pytest, FastAPI TestClient, and Git were used for implementation, testing, and version control.
