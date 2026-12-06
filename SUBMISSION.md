@@ -6,7 +6,7 @@
 - **Candidate Name:** PERVELA SAI KRISHNA SRI
 - **Institution & Roll Identifier:** VIT-AP University | 23BCE9739
 - **GitHub Repository:** https://github.com/23BCE9739/VoiceGuard-X
-- **Target Commit Hash:** TO_BE_UPDATED_AFTER_FINAL_CODE_COMMIT
+- **Target Commit Hash:** f3fadb62ce612c981aaba51905f9786431c44405
 
 ## 1. Problem Definition
 
